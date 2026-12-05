@@ -43,49 +43,21 @@ if (mobileMenu) {
 }
 
 
-/* =========================================================
-   3. DARK MODE
-   ========================================================= */
 
-const themeButton = document.getElementById("themeButton");
+/* =====================================
+   WHEELWISE DARK MODE
+   Theme is controlled by theme.js
+===================================== */
 
-function applyTheme(isDark) {
+// Do not add another click event here.
+// theme.js handles theme switching globally.
 
-    document.body.classList.toggle("dark", isDark);
+// Apply the saved theme when this page loads.
+(function () {
+    const savedTheme = localStorage.getItem("wheelwiseDarkMode");
 
-    if (themeButton) {
-
-        themeButton.innerHTML = isDark
-            ? '<i class="fa-solid fa-sun"></i>'
-            : '<i class="fa-solid fa-moon"></i>';
-
-    }
-
-    localStorage.setItem("wheelwiseDarkMode", String(isDark));
-
-}
-
-
-// Load saved theme
-
-const savedTheme = localStorage.getItem("wheelwiseDarkMode");
-
-applyTheme(savedTheme === "true");
-
-
-// Toggle theme
-
-if (themeButton) {
-
-    themeButton.addEventListener("click", function () {
-
-        const isDark = document.body.classList.contains("dark");
-
-        applyTheme(!isDark);
-
-    });
-
-}
+    document.body.classList.toggle("dark", savedTheme === "true");
+})();
 
 
 /* =========================================================
