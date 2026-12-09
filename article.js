@@ -1,6 +1,10 @@
+
 /* =========================================================
    WHEELWISE ARTICLE PAGE
-   Loads the requested published article from the API.
+   Loads published articles using:
+   1. Clean URL: /articles/article-slug
+   2. Slug URL: article.html?slug=article-slug
+   3. Old ID URL: article.html?id=article-id
    ========================================================= */
 
 "use strict";
@@ -48,7 +52,6 @@ function appendSafeArticleNodes(sourceNode, destination) {
 
         const tag = node.tagName.toUpperCase();
 
-        // Unapproved tags are not copied, but their text/allowed child elements remain.
         if (!allowedTags.has(tag)) {
             appendSafeArticleNodes(node, destination);
             return;
@@ -58,8 +61,10 @@ function appendSafeArticleNodes(sourceNode, destination) {
 
         if (tag === "A") {
             const href = node.getAttribute("href") || "";
+
             try {
                 const parsed = new URL(href, window.location.href);
+
                 if (parsed.protocol === "https:" || parsed.protocol === "http:") {
                     cleanElement.href = parsed.href;
                     cleanElement.target = "_blank";
@@ -72,11 +77,14 @@ function appendSafeArticleNodes(sourceNode, destination) {
 
         if (tag === "IMG") {
             const imageUrl = WheelWiseAPI.safeImageUrl(node.getAttribute("src"));
+
             if (!imageUrl) return;
+
             cleanElement.src = imageUrl;
             cleanElement.alt = (node.getAttribute("alt") || "Article image").slice(0, 180);
             cleanElement.loading = "lazy";
             cleanElement.className = "article-inline-image";
+
             destination.appendChild(cleanElement);
             return;
         }
@@ -110,10 +118,15 @@ function renderArticleBody(contentHtml, description) {
 
 function showArticleError(message) {
     if (loadingMessage) loadingMessage.hidden = true;
+
     if (notFoundMessage) {
         notFoundMessage.hidden = false;
+
         const paragraph = notFoundMessage.querySelector("p");
-        if (paragraph && message) paragraph.textContent = message;
+
+        if (paragraph && message) {
+            paragraph.textContent = message;
+        }
     }
 }
 
@@ -136,6 +149,7 @@ function displayArticle(article) {
     image.src = imageUrl;
     image.alt = article.title || "Car news";
     image.hidden = !imageUrl;
+
     image.onerror = function () {
         image.hidden = true;
     };
@@ -145,6 +159,7 @@ function displayArticle(article) {
     document.title = (article.title || "Car News") + " | WheelWise";
 
     const metaDescription = document.querySelector('meta[name="description"]');
+
     if (metaDescription && article.description) {
         metaDescription.content = article.description;
     }
@@ -154,22 +169,53 @@ function displayArticle(article) {
     if (articleContent) articleContent.hidden = false;
 }
 
+/* =========================================================
+   LOAD ARTICLE
+   Supports clean URL, slug URL and old ID URL.
+   ========================================================= */
+
 function loadArticle() {
     const parameters = new URLSearchParams(window.location.search);
-    const articleId = parameters.get("id");
 
-    if (!articleId) {
-        showArticleError("No article ID was provided in this link.");
+    const articleId = parameters.get("id");
+    let articleSlug = parameters.get("slug");
+
+    // Detect clean URL: /articles/article-slug
+    const pathMatch = window.location.pathname.match(
+        /^\/articles\/([^/]+)\/?$/
+    );
+
+    if (pathMatch) {
+        try {
+            articleSlug = decodeURIComponent(pathMatch[1]);
+        } catch (error) {
+            showArticleError("Invalid article URL.");
+            return;
+        }
+    }
+
+    if (!articleId && !articleSlug) {
+        showArticleError("No article ID or slug was provided.");
         return;
     }
 
     WheelWiseAPI.loadArticles()
         .then(function (articles) {
-            const article = articles.find(item => item.id === articleId);
+            const article = articles.find(function (item) {
+                if (articleSlug) {
+                    return item.slug === articleSlug;
+                }
+
+                return String(item.id) === articleId;
+            });
+
             displayArticle(article);
         })
         .catch(function (error) {
-            showArticleError("Article data could not be loaded. " + error.message);
+            showArticleError(
+                "Article data could not be loaded. " + error.message
+            );
+
             console.error("WheelWise article API:", error);
         });
 }
