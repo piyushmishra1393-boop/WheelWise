@@ -243,6 +243,7 @@ function openArticleForm(article = null) {
         $("saveArticleButton").textContent = "Update article";
         $("articleId").value = article.id || "";
         $("aTitle").value = article.title || "";
+        $("aSlug").value = article.slug || slugify(article.title || "");
         $("aCategory").value = article.category || "New Launches";
         $("aBrand").value = article.brand || "";
         $("aDate").value = article.date || new Date().toISOString().slice(0, 10);
@@ -338,6 +339,7 @@ function renderArticles() {
 }
 function collectArticle() {
     const title = $("aTitle").value.trim();
+    const slug = $("aSlug").value.trim() || slugify(title);
     const description = $("aDescription").value.trim();
     const date = $("aDate").value;
     const rawImage = $("aImage").value.trim();
@@ -352,7 +354,7 @@ function collectArticle() {
     }
     const id = $("articleId").value || slugify(title) + "-" + Date.now().toString(36);
     return {
-        id, title, category: $("aCategory").value, brand: $("aBrand").value.trim(),
+        id, title, slug, category: $("aCategory").value, brand: $("aBrand").value.trim(),
         date, readTime: $("aReadTime").value, image, description, contentHtml,
         status: $("aStatus").value, popular: $("aPopular").checked
     };
@@ -383,8 +385,30 @@ async function saveArticleForm(event) {
     $("saveArticleButton").disabled = true;
     try {
         const article = collectArticle();
-        const isNew = !$("articleId").value;
-        await WheelWiseAPI.saveArticle(article, isNew);
+const isNew = !$("articleId").value;
+
+// Check whether the slug is already used by another article.
+const existingSlugs = new Set(
+    currentArticles
+        .filter(item => String(item.id) !== String(article.id))
+        .map(item => String(item.slug || "").toLowerCase())
+);
+
+const baseSlug = article.slug;
+let uniqueSlug = baseSlug;
+let suffix = 2;
+
+while (existingSlugs.has(uniqueSlug.toLowerCase())) {
+    uniqueSlug = baseSlug + "-" + suffix;
+    suffix++;
+}
+
+// Save the unique slug in the article and editor.
+article.slug = uniqueSlug;
+$("aSlug").value = uniqueSlug;
+$("aSlug").dataset.autoSlug = uniqueSlug;
+
+await WheelWiseAPI.saveArticle(article, isNew);
         $("articleId").value = article.id;
         $("articleFormTitle").textContent = "Edit article";
         $("saveArticleButton").textContent = "Update article";
@@ -516,6 +540,27 @@ $("cancelArticle").addEventListener("click", () => {
 });
 $("articleForm").addEventListener("submit", saveArticleForm);
 $("aImage").addEventListener("input", () => updateImagePreview($("aImage").value));
+
+/*==========================slug code===========================================================*/
+$("aTitle").addEventListener("input", () => {
+    const slugField = $("aSlug");
+
+    // Do not automatically change an existing article's slug.
+    if ($("articleId").value) return;
+
+    // Update automatically unless the user manually edited the slug.
+    const previousAutoSlug = slugField.dataset.autoSlug || "";
+
+    if (!slugField.value || slugField.value === previousAutoSlug) {
+        slugField.value = $("aTitle").value.trim()
+            ? slugify($("aTitle").value)
+            : "";
+
+        slugField.dataset.autoSlug = slugField.value;
+    }
+});
+
+/*============================end code===============================*/
 $("uploadFeaturedImage").addEventListener("click", () => {
     const file = $("aImageFile").files[0];
     if (!file) { formMessage("Choose an image file first.", "error"); return; }
