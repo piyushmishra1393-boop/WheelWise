@@ -22,8 +22,15 @@ function formatDate(dateString) {
     });
 }
 
+
+
 function articleUrl(article) {
-    return "article.html?id=" + encodeURIComponent(article.id);
+    if (article.slug) {
+        return "/articles/" + encodeURIComponent(article.slug);
+    }
+
+    // Keep old ID-based links working
+    return "/article.html?id=" + encodeURIComponent(article.id);
 }
 
 function categoryClass(category) {
