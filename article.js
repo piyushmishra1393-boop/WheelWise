@@ -158,6 +158,22 @@ function displayArticle(article) {
 
     document.title = (article.title || "Car News") + " | WheelWise";
 
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) {
+        canonical.href = article.slug
+            ? window.location.origin + "/articles/" + encodeURIComponent(article.slug)
+            : window.location.origin + "/article.html?id=" + encodeURIComponent(article.id);
+    }
+
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    const ogDescription = document.querySelector('meta[property="og:description"]');
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    const ogImage = document.querySelector('meta[property="og:image"]');
+    if (ogTitle) ogTitle.content = (article.title || "Car News") + " | WheelWise";
+    if (ogDescription && article.description) ogDescription.content = article.description;
+    if (ogUrl && canonical) ogUrl.content = canonical.href;
+    if (ogImage && imageUrl) ogImage.content = imageUrl;
+
     const metaDescription = document.querySelector('meta[name="description"]');
 
     if (metaDescription && article.description) {

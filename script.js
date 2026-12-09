@@ -43,6 +43,51 @@ if (mobileMenu) {
 }
 
 
+/* =========================================================
+   3. DARK MODE
+   ========================================================= 
+
+const themeButton = document.getElementById("themeButton");
+
+function applyTheme(isDark) {
+
+    document.body.classList.toggle("dark", isDark);
+
+    if (themeButton) {
+
+        themeButton.innerHTML = isDark
+            ? '<i class="fa-solid fa-sun"></i>'
+            : '<i class="fa-solid fa-moon"></i>';
+
+    }
+
+    localStorage.setItem("wheelwiseDarkMode", String(isDark));
+
+}
+
+
+// Load saved theme
+
+const savedTheme = localStorage.getItem("wheelwiseDarkMode");
+
+applyTheme(savedTheme === "true");
+
+
+// Toggle theme
+
+if (themeButton) {
+
+    themeButton.addEventListener("click", function () {
+
+        const isDark = document.body.classList.contains("dark");
+
+        applyTheme(!isDark);
+
+    });
+
+}*/
+
+/*================new code==================*/
 
 /* =====================================
    WHEELWISE DARK MODE
@@ -58,6 +103,7 @@ if (mobileMenu) {
 
     document.body.classList.toggle("dark", savedTheme === "true");
 })();
+
 
 
 /* =========================================================
@@ -231,6 +277,13 @@ function homeCategoryClass(category) {
     return classes[category] || "blue";
 }
 
+function getWheelWiseArticleUrl(article) {
+    if (article && article.slug) {
+        return "/articles/" + encodeURIComponent(article.slug);
+    }
+    return "/article.html?id=" + encodeURIComponent(article && article.id != null ? article.id : "");
+}
+
 function renderHomeNews(articles) {
     const grid = document.getElementById("homeNewsGrid");
     if (!grid) return;
@@ -254,6 +307,10 @@ function renderHomeNews(articles) {
         const card = document.createElement("article");
         card.className = "news-card";
         card.dataset.articleId = article.id;
+        card.tabIndex = 0;
+        card.setAttribute("role", "link");
+        card.setAttribute("aria-label", "Read " + (article.title || "article"));
+        card.style.cursor = "pointer";
 
         const image = document.createElement("img");
         image.src = WheelWiseAPI.safeImageUrl(article.image);
@@ -288,7 +345,7 @@ function renderHomeNews(articles) {
         button.setAttribute("aria-label", "Read " + (article.title || "article"));
         button.innerHTML = '<i class="fa-solid fa-arrow-right"></i>';
         button.addEventListener("click", function () {
-            window.location.href = "article.html?id=" + encodeURIComponent(article.id);
+            window.location.href = getWheelWiseArticleUrl(article);
         });
 
         meta.append(date, readTime, button);
@@ -296,7 +353,14 @@ function renderHomeNews(articles) {
         card.append(image, content);
         card.addEventListener("click", function (event) {
             if (event.target.closest("button")) return;
-            window.location.href = "article.html?id=" + encodeURIComponent(article.id);
+            window.location.href = getWheelWiseArticleUrl(article);
+        });
+        card.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+                if (event.target.closest("button")) return;
+                event.preventDefault();
+                window.location.href = getWheelWiseArticleUrl(article);
+            }
         });
 
         grid.appendChild(card);
@@ -306,7 +370,7 @@ function renderHomeNews(articles) {
 const homeNewsGrid = document.getElementById("homeNewsGrid");
 
 if (homeNewsGrid && window.WheelWiseAPI) {
-    WheelWiseAPI.loadArticles()
+    WheelWiseAPI.loadArticleSummaries()
         .then(renderHomeNews)
         .catch(function (error) {
             homeNewsGrid.replaceChildren();

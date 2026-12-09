@@ -8,3 +8,9 @@
   paint();
   btn.addEventListener('click',function(){const dark=!document.body.classList.contains('dark');document.body.classList.toggle('dark',dark);localStorage.setItem(KEY,String(dark));paint();});
 })();
+
+
+// Keep copyright years current on every public page.
+document.querySelectorAll("[data-current-year]").forEach(function (node) {
+    node.textContent = String(new Date().getFullYear());
+});

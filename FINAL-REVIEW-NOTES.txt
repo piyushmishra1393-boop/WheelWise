@@ -1,0 +1,16 @@
+WHEELWISE FINAL VISUAL + SEO REVIEW PACKAGE
+
+ADDED / UPDATED
+- New WheelWise emblem/wordmark in assets/wheelwise-logo.png (also suitable for channel branding).
+- Favicon in assets/wheelwise-favicon.png.
+- Consistent logo placement on public page headers and main/article/news footers.
+- Dynamic copyright year using data-current-year and theme.js.
+- Shared navy/cyan visual accents, polished footer, responsive header/nav, card spacing and mobile rules.
+- Kept existing SEO files and Cloudflare Pages _redirects rule.
+
+IMPORTANT
+- SEO cannot guarantee rankings or indexing. Submit sitemap.xml in Google Search Console after production deploy.
+- sitemap.xml currently contains static public pages; dynamic Supabase article/brand URLs need a dynamic sitemap endpoint or build-time generation.
+- The generated logo is a raster PNG; use the same master asset for WheelWise YouTube/channel artwork. For a channel banner, create a separate 2560x1440 composition using this emblem.
+- This package has not been deployed to Cloudflare or connected to the user's Supabase account. Live RLS, links, article data, speed, and mobile device behaviour must be checked in preview deployment.
+- Preserve Supabase credentials/config and compare this package with the current GitHub branch before merging. Do not overwrite project-specific files blindly.

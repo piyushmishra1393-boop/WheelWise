@@ -95,6 +95,28 @@
         return data;
     }
 
+    // Lightweight public list query: avoid downloading full article HTML on listing pages.
+    let articleSummaryCache = null;
+    let articleSummaryCacheUntil = 0;
+
+    async function loadArticleSummaries() {
+        if (articleSummaryCache && Date.now() < articleSummaryCacheUntil) {
+            return articleSummaryCache;
+        }
+
+        const fields = "id,title,slug,category,brand,brand_id,date,readTime,description,image,popular,status";
+        const data = await request(
+            "/rest/v1/articles?select=" + fields + "&status=eq.published&order=date.desc",
+            { method: "GET", cache: "no-store" }, false
+        );
+
+        if (!Array.isArray(data)) throw new Error("Invalid article summaries response.");
+
+        articleSummaryCache = data;
+        articleSummaryCacheUntil = Date.now() + 30000;
+        return data;
+    }
+
     async function signIn(email, password) {
         const c = config();
         const response = await fetch(c.url + "/auth/v1/token?grant_type=password", {
@@ -171,6 +193,8 @@
             headers: { Prefer: "return=representation" },
             body: JSON.stringify(payload)
         }, true);
+        articleSummaryCache = null;
+        articleSummaryCacheUntil = 0;
         return Array.isArray(data) ? data[0] : data;
     }
 
@@ -179,6 +203,8 @@
         await request("/rest/v1/articles?id=eq." + encodeURIComponent(id), {
             method: "DELETE"
         }, true);
+        articleSummaryCache = null;
+        articleSummaryCacheUntil = 0;
         return true;
     }
 
@@ -271,7 +297,7 @@
     }
 
     window.WheelWiseAPI = {
-        loadArticles, signIn, signOut, checkAdmin, requireAdmin,
+        loadArticles, loadArticleSummaries, signIn, signOut, checkAdmin, requireAdmin,
         loadAdminArticles, saveArticle, deleteArticle, uploadImage,
         safeImageUrl, getSession: getValidSession,
         adminList, adminSave, adminDelete, loadVideos, loadBrands, loadHomepageSlides, subscribeNewsletter, submitContact

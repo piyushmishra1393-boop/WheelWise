@@ -1,0 +1,68 @@
+WHEELWISE BUG FIX + SEO PACKAGE
+================================
+
+WHAT WAS FIXED
+1. Cloudflare clean article URLs:
+   - Correct Cloudflare Pages file is `_redirects` (no .txt extension).
+   - Rule: /articles/:slug /article.html?slug=:slug 200
+   - The old `_redirects.txt` was ignored by Cloudflare Pages.
+
+2. Article navigation:
+   - Homepage latest-news cards now open the article when the card body is clicked.
+   - Arrow button, keyboard Enter/Space, All News cards, image/title/Read More,
+     brand article cards and comparison article cards use clean slug URLs.
+   - Existing ID-based article URLs remain supported as a fallback.
+
+3. Brands layout:
+   - Brand directory cards now use a dedicated CSS class rather than sharing
+     the homepage `.brand-card` class, preventing homepage sizing rules from
+     shrinking/overlapping the directory cards.
+   - Responsive grid and mobile navigation wrapping were added.
+
+4. Loading:
+   - Public listing pages now request lightweight article summaries instead
+     of downloading every full article HTML body.
+   - Summary responses are held in a short 30-second in-memory cache.
+   - Homepage brand/slide and library page initializers run concurrently.
+   - Brand/review/compare page errors now display an explicit message rather
+     than leaving a permanent loading state.
+
+5. SEO foundation:
+   - Added robots.txt and a static sitemap.xml for public static pages.
+   - Added canonical and Open Graph basics to homepage, news and article page.
+   - Article canonical, title, description and Open Graph values are updated
+     from the loaded article data.
+
+IMPORTANT SEO LIMITATION
+The included sitemap.xml lists the static public pages only. It does not
+automatically include every Supabase article slug or brand slug. A dynamic
+sitemap endpoint/Cloudflare Worker or build-time sitemap generator is still
+needed to include newly published articles automatically.
+
+DEPLOYMENT SAFETY
+- Do not overwrite the production `main` branch until the preview deployment
+  has been checked.
+- Create/use a separate GitHub branch from main, e.g. seo-clean-urls-test.
+- Upload the contents of this package to the repository root, preserving the
+  admin/ and supabase/ folders.
+- Ensure `_redirects` is at repository root and has no file extension.
+- Cloudflare Pages must be configured to build/deploy the repository root.
+- Test the Cloudflare preview URL before merging to main.
+
+TEST CHECKLIST FOR PREVIEW
+[ ] Homepage opens and latest news cards open articles by clicking anywhere.
+[ ] View All News opens news.html.
+[ ] News page image, title and Read More open the same article.
+[ ] Clean URL /articles/<actual-slug> loads correct article.
+[ ] Legacy /article.html?id=<id> still works.
+[ ] Article image, description and full body load.
+[ ] Brands page cards do not overlap and open brand profiles.
+[ ] Brand profile article cards open the matching article.
+[ ] Reviews and Compare tabs load.
+[ ] Admin login/dashboard/editor still work.
+[ ] Browser console and Network tab show no failed local scripts or Supabase 4xx/5xx.
+
+NO LIVE ACCOUNT TEST
+These files were statically reviewed and JavaScript syntax-checked. They have
+not been deployed to the user's Cloudflare/Supabase accounts, so live data,
+RLS permissions, preview routing and actual load times still need testing.

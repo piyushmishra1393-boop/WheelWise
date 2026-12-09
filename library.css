@@ -1,1 +1,61 @@
 .lib-head{display:flex;justify-content:space-between;align-items:center;padding:22px max(5vw,18px);background:#fff;border-bottom:1px solid #e7ebf1}.lib-head nav{display:flex;gap:20px}.lib-wrap{max-width:1120px;margin:0 auto;padding:55px 22px}.lib-wrap h1{font-size:clamp(30px,5vw,48px);margin:10px 0}.muted{color:#718096;line-height:1.7}.brand-grid,.content-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin-top:28px}.brand-card,.content-card{background:#fff;border:1px solid #e6ebf2;border-radius:14px;padding:20px;box-shadow:0 5px 20px #13294b08}.brand-card h2,.content-card h2{margin:0 0 8px}.brand-card a,.content-card a{color:#2459d6;font-weight:700}.tabs{display:flex;justify-content:center;gap:10px;margin:32px 0 20px}.tabs button{border:1px solid #dbe3ef;background:#fff;padding:11px 28px;border-radius:30px;cursor:pointer}.tabs button.active{background:#1d4ed8;color:#fff;border-color:#1d4ed8}.search{width:min(100%,550px);padding:14px;border:1px solid #dbe3ef;border-radius:10px;font:inherit}.content-card iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px}.content-card img{width:100%;height:150px;object-fit:cover;border-radius:9px}.content-card p{color:#718096;line-height:1.6}@media(max-width:600px){.lib-wrap{padding:35px 16px}.lib-head nav{gap:10px;font-size:13px}}
+
+
+/* Brand directory cards are isolated from homepage .brand-card styles. */
+.brand-directory-card {
+    min-width: 0;
+    min-height: 190px;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 22px;
+    overflow-wrap: anywhere;
+    background: #fff;
+    border: 1px solid #e6ebf2;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(19, 41, 75, 0.04);
+}
+.brand-directory-card h2 {
+    margin: 0;
+    line-height: 1.3;
+}
+.brand-directory-card p {
+    margin: 0;
+    line-height: 1.6;
+    color: #718096;
+}
+.brand-directory-card a {
+    display: inline-block;
+    color: #2459d6;
+    font-weight: 700;
+    text-decoration: none;
+}
+.brand-directory-card a:hover,
+.content-card a:hover {
+    text-decoration: underline;
+}
+.brand-directory-card:focus-visible,
+.content-card:focus-visible {
+    outline: 3px solid rgba(36, 89, 214, 0.35);
+    outline-offset: 3px;
+}
+@media (max-width: 600px) {
+    .lib-head {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .lib-head nav {
+        flex-wrap: wrap;
+    }
+    .brand-grid,
+    .content-grid {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    }
+    .brand-directory-card {
+        min-height: 160px;
+        padding: 18px;
+    }
+}

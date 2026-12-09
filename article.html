@@ -9,8 +9,8 @@
     <meta name="description"
           content="Read the latest automotive news and updates on WheelWise.">
 
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="article.css">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/article.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,31 +19,36 @@
 
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="theme.css">
+
+    <link rel="stylesheet" href="/theme.css">
+    <link rel="icon" type="image/png" href="/assets/wheelwise-favicon.png">
 </head>
 
 <body>
+
     <header class="article-header">
         <div class="article-container article-nav">
-            <a href="index.html" class="article-logo">
-                <i class="fa-solid fa-car-side"></i>
-                <span>
-                    <strong>WheelWise</strong>
-                    <small>Drive Smarter</small>
-                </span>
-            </a>
+
+            <a href="/index.html" class="ww-brand" aria-label="WheelWise home"><img src="/assets/wheelwise-logo.webp" alt="WheelWise — Drive Smarter" class="ww-logo-image" width="180" height="174"></a>
 
             <nav>
-                <a href="index.html">Home</a>
-                <a href="news.html">All News</a>
-                <a href="admin/login.html">Admin</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a>
+                <a href="/index.html">Home</a>
+                <a href="/news.html">All News</a>
+                <a href="/admin/login.html">Admin</a>
+                <a href="/about.html">About</a>
+                <a href="/contact.html">Contact</a>
+                <a href="/privacy.html">Privacy</a>
+                <a href="/terms.html">Terms</a>
             </nav>
+
         </div>
     </header>
 
     <main class="article-container article-page">
-        <a href="news.html" class="back-link">
-            <i class="fa-solid fa-arrow-left"></i> Back to All News
+
+        <a href="/news.html" class="back-link">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to All News
         </a>
 
         <div id="articleLoading" class="article-status">
@@ -53,22 +58,30 @@
         <div id="articleNotFound" class="article-status" hidden>
             <h1>Article not found</h1>
             <p>This article may not exist or the link may be incorrect.</p>
-            <a href="news.html" class="article-button">Browse All News</a>
+            <a href="/news.html" class="article-button">
+                Browse All News
+            </a>
         </div>
 
         <article id="articleContent" hidden>
+
             <div class="article-heading">
+
                 <span id="articleCategory" class="article-category"></span>
+
                 <h1 id="articleTitle"></h1>
 
                 <div class="article-meta">
                     <span id="articleDate"></span>
                     <span id="articleReadTime"></span>
                 </div>
+
             </div>
 
-            <img id="articleImage" class="article-hero-image"
-                 src="" alt="">
+            <img id="articleImage"
+                 class="article-hero-image"
+                 src=""
+                 alt="">
 
             <p id="articleDescription" class="article-intro"></p>
 
@@ -76,22 +89,31 @@
 
             <div class="article-end">
                 <p>Keep exploring the automotive world with WheelWise.</p>
-                <a href="news.html" class="article-button">
+
+                <a href="/news.html" class="article-button">
                     Explore More News
                 </a>
             </div>
+
         </article>
+
     </main>
 
     <footer class="article-footer">
-        © 2026 WheelWise. Drive Smarter. · <a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a>
+        © <span data-current-year>2026</span> WheelWise. All rights reserved. Drive Smarter.
+        · <a href="/about.html">About</a>
+        · <a href="/contact.html">Contact</a>
+        · <a href="/privacy.html">Privacy</a>
+        · <a href="/terms.html">Terms</a>
     </footer>
 
-    <!-- Load article data first, then the article page logic -->
-    <script src="api-config.js"></script>
-    <script src="api.js"></script>
-    <script src="article.js"></script>
-<!-- Admin sign-in is password protected by Supabase Auth. -->
-    <script src="theme.js"></script>
+    <!-- Load article data first, then article page logic -->
+    <script src="/api-config.js"></script>
+    <script src="/api.js"></script>
+    <script src="/article.js"></script>
+
+    <!-- Admin sign-in is password protected by Supabase Auth. -->
+    <script src="/theme.js"></script>
+
 </body>
 </html>

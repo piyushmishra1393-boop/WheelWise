@@ -10,3 +10,38 @@ body.dark input,body.dark textarea,body.dark select,body.dark button:not(.ww-the
 body.dark footer,body.dark .footer{background:#0b121c!important;color:#dce6f2!important}
 body.dark .footer a{color:#a9d1ff}
 body.dark .ww-theme-toggle{background:#f8fafc;color:#172033}
+
+
+/* WheelWise shared identity, responsive layout and footer polish */
+:root{--ww-navy:#071a33;--ww-blue:#087cf0;--ww-cyan:#12c8ef;--ww-ink:#14243a;--ww-muted:#64748b;--ww-surface:#ffffff;--ww-line:#e4ebf4}
+.ww-brand{display:inline-flex;align-items:center;flex:0 0 auto;text-decoration:none!important;min-width:0}
+.ww-logo-image{display:block;width:clamp(132px,16vw,190px);height:72px;object-fit:contain;object-position:left center}
+.lib-head{gap:20px;flex-wrap:wrap;position:sticky;top:0;z-index:50;min-height:84px;padding-top:8px!important;padding-bottom:8px!important}
+.lib-head .ww-logo-image{width:156px;height:68px}
+.lib-head nav{align-items:center;flex-wrap:wrap}
+.lib-head nav a{font-weight:650;text-decoration:none;padding:9px 11px;border-radius:9px;transition:background .2s,color .2s}
+.lib-head nav a:hover{background:#eaf4ff;color:#075fc1}
+.footer,.news-footer,.article-footer{background:linear-gradient(125deg,#06152b 0%,#0b2b4b 58%,#063a59 100%)!important;color:#eaf4ff!important}
+.footer a,.news-footer a,.article-footer a{color:#d6eaff!important}
+.footer a:hover,.news-footer a:hover,.article-footer a:hover{color:#35d6f5!important}
+.footer-about .ww-logo-image,.footer-content .ww-logo-image{width:190px;height:92px}
+.footer-about p{max-width:320px;color:#c5d5e8;line-height:1.75}
+.footer-about small{display:block;margin-top:18px;color:#a9bfd7}
+.footer-grid{gap:34px}
+.footer-column h3,.footer-newsletter h3{color:#fff}
+.footer-bottom{border-top:1px solid #ffffff24;color:#b8cee4;padding:18px 12px;text-align:center}
+.news-footer .footer-content{align-items:center;gap:24px}
+.news-footer .footer-links{display:flex;gap:10px 18px;flex-wrap:wrap;justify-content:center}
+.news-footer .footer-social a{width:38px;height:38px;display:inline-grid;place-items:center;border:1px solid #ffffff35;border-radius:50%;margin:3px}
+.news-footer .footer-bottom{margin-top:22px}
+.ww-legal{padding:14px 16px;text-align:center;color:#b9cce0;background:#061326;font-size:13px}
+.ww-legal a{color:#d7eaff!important;margin:0 7px}
+.brand-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));align-items:stretch}
+.brand-grid>*{min-width:0;overflow-wrap:anywhere}
+.brand-card{height:100%;min-width:0;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.brand-card:hover,.content-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #14294b12}
+img{max-width:100%}
+button,a,input,select,textarea{touch-action:manipulation}
+@media(max-width:700px){.ww-logo-image{width:138px;height:62px}.lib-head{position:relative;justify-content:space-between;padding:8px 16px!important}.lib-head nav{width:100%;justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding:4px 0 8px}.lib-head nav a{white-space:nowrap;font-size:13px}.lib-wrap{padding:30px 16px}.footer-grid{grid-template-columns:1fr!important}.news-footer .footer-content{flex-direction:column;align-items:flex-start}.news-footer .footer-links{justify-content:flex-start}.footer-about .ww-logo-image,.footer-content .ww-logo-image{width:168px;height:78px}}
+
+.ww-site-footer{margin-top:64px;background:linear-gradient(125deg,#06152b,#0b2b4b 58%,#063a59);color:#eaf4ff}.ww-site-footer-inner{max-width:1120px;margin:auto;padding:34px 22px 26px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}.ww-site-footer-inner p{color:#c5d5e8;max-width:280px;line-height:1.6;margin:0}.ww-site-footer-inner nav{display:flex;gap:10px 16px;flex-wrap:wrap;margin-left:auto}.ww-site-footer-inner nav a{color:#d6eaff;text-decoration:none;font-size:14px}.ww-site-footer-inner nav a:hover{color:#35d6f5}@media(max-width:700px){.ww-site-footer-inner{align-items:flex-start;flex-direction:column;padding:26px 16px}.ww-site-footer-inner nav{margin-left:0;gap:12px}}

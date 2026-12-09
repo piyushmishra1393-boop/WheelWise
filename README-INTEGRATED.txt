@@ -58,3 +58,5 @@ LATEST CORRECTIONS
 - Homepage keeps the original Explore Popular Brands section and card-grid design; no duplicate section is added.
 - To activate the original starter brands (Maruti Suzuki, Hyundai, Tata, Mahindra, Honda, Toyota, BMW, Mercedes-Benz, Audi, Kia), run supabase/optional_seed_brands.sql once in the existing Supabase SQL Editor. It is re-runnable and reactivates those named rows.
 - Shared dark-mode toggle is included on all public pages and admin login/dashboard/editor pages. Preference is shared across pages using the same browser local storage.
+
+See FIXES-AND-DEPLOYMENT.txt for the bug fixes, preview checklist and SEO limitations.

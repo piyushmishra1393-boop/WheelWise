@@ -128,6 +128,7 @@ function renderArticles() {
     visibleArticles.forEach(article => {
         const card = document.createElement("article");
         card.className = "all-news-card";
+        card.style.cursor = "pointer";
 
         const imageLink = createNewsImage(article, "news-card-image");
 
@@ -170,6 +171,10 @@ function renderArticles() {
 
         content.append(category, heading, meta, description, readMore);
         card.append(imageLink, content);
+        card.addEventListener("click", function (event) {
+            if (event.target.closest("a, button, input, select")) return;
+            window.location.href = articleUrl(article);
+        });
         grid.appendChild(card);
     });
 
@@ -363,7 +368,7 @@ function initializeNewsPage() {
     const count = document.getElementById("articleCount");
     if (count) count.textContent = "Loading articles...";
 
-    WheelWiseAPI.loadArticles()
+    WheelWiseAPI.loadArticleSummaries()
         .then(function (loadedArticles) {
             articles = loadedArticles;
             renderCategories();
