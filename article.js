@@ -1,223 +1,379 @@
-
 /* =========================================================
-   WHEELWISE ARTICLE PAGE
-   Loads published articles using:
-   1. Clean URL: /articles/article-slug
-   2. Slug URL: article.html?slug=article-slug
-   3. Old ID URL: article.html?id=article-id
+   WHEELWISE ALL NEWS PAGE
+   Loads published articles from Supabase through api.js.
    ========================================================= */
 
 "use strict";
 
-const loadingMessage = document.getElementById("articleLoading");
-const notFoundMessage = document.getElementById("articleNotFound");
-const articleContent = document.getElementById("articleContent");
+const articlesPerPage = 6;
+let articles = [];
+let selectedCategory = "All News";
+let currentPage = 1;
+let searchTerm = "";
 
-function setArticleText(elementId, value) {
-    const element = document.getElementById(elementId);
-    if (element) element.textContent = value || "";
-}
-
-function formatArticleDate(dateString) {
+function formatDate(dateString) {
     const date = new Date(String(dateString || "") + "T12:00:00");
-
-    if (Number.isNaN(date.getTime())) {
-        return dateString || "";
-    }
+    if (Number.isNaN(date.getTime())) return String(dateString || "");
 
     return date.toLocaleDateString("en-IN", {
         day: "numeric",
-        month: "long",
+        month: "short",
         year: "numeric"
     });
 }
 
-/**
- * Rebuilds article HTML using a small safe tag allow-list.
- * Scripts, styles, event attributes, iframes and unsafe links are discarded.
- */
-function appendSafeArticleNodes(sourceNode, destination) {
-    const allowedTags = new Set([
-        "P", "H2", "H3", "UL", "OL", "LI",
-        "STRONG", "B", "EM", "I", "A", "BLOCKQUOTE", "BR", "IMG"
-    ]);
 
-    Array.from(sourceNode.childNodes).forEach(function (node) {
-        if (node.nodeType === Node.TEXT_NODE) {
-            destination.appendChild(document.createTextNode(node.textContent));
-            return;
-        }
 
-        if (node.nodeType !== Node.ELEMENT_NODE) return;
+function articleUrl(article) {
+    if (article.slug) {
+        return "/articles/" + encodeURIComponent(article.slug);
+    }
 
-        const tag = node.tagName.toUpperCase();
+    // Keep old ID-based links working
+    return "/article.html?id=" + encodeURIComponent(article.id);
+}
 
-        if (!allowedTags.has(tag)) {
-            appendSafeArticleNodes(node, destination);
-            return;
-        }
+function categoryClass(category) {
+    const classes = {
+        "New Launches": "blue",
+        "Car Reviews": "purple",
+        "Comparison": "green",
+        "Future Cars": "orange",
+        "Launch Updates": "red",
+        "Technology": "teal",
+        "Car Guides": "violet"
+    };
+    return classes[category] || "blue";
+}
 
-        const cleanElement = document.createElement(tag.toLowerCase());
+function safeText(value) {
+    return String(value === null || value === undefined ? "" : value);
+}
 
-        if (tag === "A") {
-            const href = node.getAttribute("href") || "";
+function createNewsImage(article, className) {
+    const link = document.createElement("a");
+    link.className = className;
+    link.href = articleUrl(article);
 
-            try {
-                const parsed = new URL(href, window.location.href);
+    const image = document.createElement("img");
+    image.src = WheelWiseAPI.safeImageUrl(article.image);
+    image.alt = article.title || "Car news";
+    image.loading = "lazy";
+    if (!image.src) image.hidden = true;
+    image.onerror = function () { image.hidden = true; };
 
-                if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-                    cleanElement.href = parsed.href;
-                    cleanElement.target = "_blank";
-                    cleanElement.rel = "noopener noreferrer";
-                }
-            } catch (error) {
-                // Keep link text but discard an invalid destination.
-            }
-        }
+    link.appendChild(image);
+    return link;
+}
 
-        if (tag === "IMG") {
-            const imageUrl = WheelWiseAPI.safeImageUrl(node.getAttribute("src"));
+function getFilteredArticles() {
+    let result = articles.slice();
 
-            if (!imageUrl) return;
+    if (selectedCategory !== "All News") {
+        result = result.filter(article => article.category === selectedCategory);
+    }
 
-            cleanElement.src = imageUrl;
-            cleanElement.alt = (node.getAttribute("alt") || "Article image").slice(0, 180);
-            cleanElement.loading = "lazy";
-            cleanElement.className = "article-inline-image";
+    if (searchTerm) {
+        result = result.filter(article => {
+            const searchableText = (
+                safeText(article.title) + " " +
+                safeText(article.category) + " " +
+                safeText(article.description) + " " +
+                safeText(article.contentHtml).replace(/<[^>]*>/g, " ")
+            ).toLowerCase();
 
-            destination.appendChild(cleanElement);
-            return;
-        }
+            return searchableText.includes(searchTerm);
+        });
+    }
 
-        appendSafeArticleNodes(node, cleanElement);
-        destination.appendChild(cleanElement);
+    const sortSelect = document.getElementById("sortNews");
+    const sortMode = sortSelect ? sortSelect.value : "newest";
+
+    if (sortMode === "newest") {
+        result.sort((a, b) => safeText(b.date).localeCompare(safeText(a.date)));
+    } else if (sortMode === "oldest") {
+        result.sort((a, b) => safeText(a.date).localeCompare(safeText(b.date)));
+    } else if (sortMode === "az") {
+        result.sort((a, b) => safeText(a.title).localeCompare(safeText(b.title)));
+    }
+
+    return result;
+}
+
+function renderArticles() {
+    const grid = document.getElementById("allNewsGrid");
+    const noNews = document.getElementById("noNews");
+    const count = document.getElementById("articleCount");
+    const pagination = document.getElementById("pagination");
+
+    if (!grid || !noNews || !count || !pagination) return;
+
+    const filtered = getFilteredArticles();
+    const totalPages = Math.ceil(filtered.length / articlesPerPage);
+
+    if (currentPage > totalPages) currentPage = Math.max(1, totalPages);
+
+    const start = (currentPage - 1) * articlesPerPage;
+    const visibleArticles = filtered.slice(start, start + articlesPerPage);
+
+    count.textContent = "Showing " + filtered.length + " articles";
+    grid.replaceChildren();
+    noNews.hidden = filtered.length !== 0;
+
+    if (!filtered.length) {
+        pagination.replaceChildren();
+        return;
+    }
+
+    visibleArticles.forEach(article => {
+        const card = document.createElement("article");
+        card.className = "all-news-card";
+
+        const imageLink = createNewsImage(article, "news-card-image");
+
+        const content = document.createElement("div");
+        content.className = "all-news-card-content";
+
+        const category = document.createElement("span");
+        category.className = "category-tag " + categoryClass(article.category);
+        category.textContent = article.category || "Automotive News";
+
+        const heading = document.createElement("h2");
+        const headingLink = document.createElement("a");
+        headingLink.href = articleUrl(article);
+        headingLink.textContent = article.title || "Untitled article";
+        heading.appendChild(headingLink);
+
+        const meta = document.createElement("div");
+        meta.className = "article-meta";
+
+        const date = document.createElement("span");
+        date.innerHTML = '<i class="fa-regular fa-calendar"></i> ';
+        date.appendChild(document.createTextNode(formatDate(article.date)));
+
+        const readTime = document.createElement("span");
+        readTime.innerHTML = '<i class="fa-regular fa-clock"></i> ';
+        readTime.appendChild(document.createTextNode(article.readTime || ""));
+
+        meta.append(date, readTime);
+
+        const description = document.createElement("p");
+        description.textContent = article.description || "";
+
+        const readMore = document.createElement("a");
+        readMore.className = "read-more";
+        readMore.href = articleUrl(article);
+        readMore.appendChild(document.createTextNode("Read More "));
+        const arrow = document.createElement("i");
+        arrow.className = "fa-solid fa-arrow-right";
+        readMore.appendChild(arrow);
+
+        content.append(category, heading, meta, description, readMore);
+        card.append(imageLink, content);
+        grid.appendChild(card);
+    });
+
+    renderPagination(totalPages);
+}
+
+function renderPagination(totalPages) {
+    const pagination = document.getElementById("pagination");
+    pagination.replaceChildren();
+
+    if (totalPages <= 1) return;
+
+    function addPageButton(label, page, disabled, selected, ariaLabel) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.disabled = Boolean(disabled);
+        if (selected) button.classList.add("selected");
+        if (ariaLabel) button.setAttribute("aria-label", ariaLabel);
+
+        button.addEventListener("click", function () {
+            currentPage = page;
+            renderArticles();
+            window.scrollTo({ top: 250, behavior: "smooth" });
+        });
+
+        pagination.appendChild(button);
+    }
+
+    addPageButton("‹", currentPage - 1, currentPage === 1, false, "Previous page");
+
+    for (let page = 1; page <= totalPages; page++) {
+        addPageButton(String(page), page, false, page === currentPage, "Page " + page);
+    }
+
+    addPageButton("›", currentPage + 1, currentPage === totalPages, false, "Next page");
+}
+
+function renderCategories() {
+    const categoryList = document.getElementById("categoryList");
+    if (!categoryList) return;
+
+    const categories = ["All News", ...new Set(
+        articles.map(article => article.category).filter(Boolean)
+    )];
+
+    categoryList.replaceChildren();
+
+    categories.forEach(category => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "category-filter";
+        if (category === selectedCategory) button.classList.add("selected");
+
+        const name = document.createElement("span");
+        name.className = "category-filter-name";
+
+        const dot = document.createElement("span");
+        dot.className = "category-dot " + categoryClass(category);
+
+        name.append(dot, document.createTextNode(category));
+
+        const number = document.createElement("span");
+        number.textContent = category === "All News"
+            ? articles.length
+            : articles.filter(article => article.category === category).length;
+
+        button.append(name, number);
+        button.addEventListener("click", function () {
+            selectedCategory = category;
+            currentPage = 1;
+            renderCategories();
+            renderArticles();
+        });
+
+        categoryList.appendChild(button);
     });
 }
 
-function renderArticleBody(contentHtml, description) {
-    const body = document.getElementById("articleBody");
-    body.replaceChildren();
+function renderPopularArticles() {
+    const container = document.getElementById("popularArticles");
+    if (!container) return;
 
-    if (typeof contentHtml === "string" && contentHtml.trim()) {
-        const parsed = new DOMParser().parseFromString(contentHtml, "text/html");
-        appendSafeArticleNodes(parsed.body, body);
-    }
+    const popular = articles.filter(article => article.popular).slice(0, 4);
+    container.replaceChildren();
 
-    if (!body.children.length && description) {
-        const paragraph = document.createElement("p");
-        paragraph.textContent = description;
-        body.appendChild(paragraph);
-    }
+    popular.forEach(article => {
+        const item = document.createElement("a");
+        item.className = "popular-item";
+        item.href = articleUrl(article);
 
-    if (!body.children.length) {
-        const paragraph = document.createElement("p");
-        paragraph.textContent = "Full article content will be added soon.";
-        body.appendChild(paragraph);
-    }
+        const image = document.createElement("img");
+        image.src = WheelWiseAPI.safeImageUrl(article.image);
+        image.alt = article.title || "Car news";
+        image.loading = "lazy";
+        if (!image.src) image.hidden = true;
+        image.onerror = function () { image.hidden = true; };
+
+        const text = document.createElement("span");
+        text.className = "popular-item-text";
+
+        const title = document.createElement("strong");
+        title.textContent = article.title || "Untitled article";
+
+        const date = document.createElement("small");
+        date.textContent = formatDate(article.date);
+
+        text.append(title, date);
+
+        const arrow = document.createElement("i");
+        arrow.className = "fa-solid fa-angle-right";
+
+        item.append(image, text, arrow);
+        container.appendChild(item);
+    });
 }
 
-function showArticleError(message) {
-    if (loadingMessage) loadingMessage.hidden = true;
+function showNewsError(message) {
+    const grid = document.getElementById("allNewsGrid");
+    const count = document.getElementById("articleCount");
+    const noNews = document.getElementById("noNews");
+    const pagination = document.getElementById("pagination");
 
-    if (notFoundMessage) {
-        notFoundMessage.hidden = false;
+    if (grid) {
+        grid.replaceChildren();
+        const error = document.createElement("p");
+        error.className = "news-api-message";
+        error.textContent = "News could not be loaded. " + message;
+        grid.appendChild(error);
+    }
 
-        const paragraph = notFoundMessage.querySelector("p");
+    if (count) count.textContent = "Unable to load articles";
+    if (noNews) noNews.hidden = true;
+    if (pagination) pagination.replaceChildren();
+}
 
-        if (paragraph && message) {
-            paragraph.textContent = message;
+function initializeNewsPage() {
+    const searchInput = document.getElementById("newsSearch");
+    const sortSelect = document.getElementById("sortNews");
+    const menuButton = document.getElementById("newsMenuButton");
+    const mobileMenu = document.getElementById("newsMobileMenu");
+    const themeButton = document.getElementById("newsThemeButton");
+    const newsletterForm = document.getElementById("newsletterForm");
+
+    const params = new URLSearchParams(window.location.search);
+    const initialSearch = params.get("search") || "";
+    if (searchInput) searchInput.value = initialSearch;
+    searchTerm = initialSearch.trim().toLowerCase();
+
+    if (searchInput) {
+        searchInput.addEventListener("input", function () {
+            searchTerm = this.value.trim().toLowerCase();
+            currentPage = 1;
+            renderArticles();
+        });
+    }
+
+    if (sortSelect) {
+        sortSelect.addEventListener("change", function () {
+            currentPage = 1;
+            renderArticles();
+        });
+    }
+
+    if (menuButton && mobileMenu) {
+        menuButton.addEventListener("click", function () {
+            mobileMenu.classList.toggle("show");
+        });
+    }
+
+    function applyNewsTheme(isDark) {
+        document.body.classList.toggle("dark", isDark);
+        if (themeButton) {
+            themeButton.innerHTML = isDark
+                ? '<i class="fa-solid fa-sun"></i>'
+                : '<i class="fa-solid fa-moon"></i>';
         }
-    }
-}
-
-function displayArticle(article) {
-    if (!article) {
-        showArticleError("This article may not exist or may not be published.");
-        document.title = "Article Not Found | WheelWise";
-        return;
+        localStorage.setItem("wheelwiseDarkMode", String(isDark));
     }
 
-    setArticleText("articleCategory", article.category);
-    setArticleText("articleTitle", article.title);
-    setArticleText("articleDate", formatArticleDate(article.date));
-    setArticleText("articleReadTime", article.readTime);
-    setArticleText("articleDescription", article.description);
+    applyNewsTheme(localStorage.getItem("wheelwiseDarkMode") === "true");
 
-    const image = document.getElementById("articleImage");
-    const imageUrl = WheelWiseAPI.safeImageUrl(article.image);
-
-    image.src = imageUrl;
-    image.alt = article.title || "Car news";
-    image.hidden = !imageUrl;
-
-    image.onerror = function () {
-        image.hidden = true;
-    };
-
-    renderArticleBody(article.contentHtml, article.description);
-
-    document.title = (article.title || "Car News") + " | WheelWise";
-
-    const metaDescription = document.querySelector('meta[name="description"]');
-
-    if (metaDescription && article.description) {
-        metaDescription.content = article.description;
+    if (themeButton) {
+        themeButton.addEventListener("click", function () {
+            applyNewsTheme(!document.body.classList.contains("dark"));
+        });
     }
 
-    if (loadingMessage) loadingMessage.hidden = true;
-    if (notFoundMessage) notFoundMessage.hidden = true;
-    if (articleContent) articleContent.hidden = false;
-}
 
-/* =========================================================
-   LOAD ARTICLE
-   Supports clean URL, slug URL and old ID URL.
-   ========================================================= */
 
-function loadArticle() {
-    const parameters = new URLSearchParams(window.location.search);
-
-    const articleId = parameters.get("id");
-    let articleSlug = parameters.get("slug");
-
-    // Detect clean URL: /articles/article-slug
-    const pathMatch = window.location.pathname.match(
-        /^\/articles\/([^/]+)\/?$/
-    );
-
-    if (pathMatch) {
-        try {
-            articleSlug = decodeURIComponent(pathMatch[1]);
-        } catch (error) {
-            showArticleError("Invalid article URL.");
-            return;
-        }
-    }
-
-    if (!articleId && !articleSlug) {
-        showArticleError("No article ID or slug was provided.");
-        return;
-    }
+    const count = document.getElementById("articleCount");
+    if (count) count.textContent = "Loading articles...";
 
     WheelWiseAPI.loadArticles()
-        .then(function (articles) {
-            const article = articles.find(function (item) {
-                if (articleSlug) {
-                    return item.slug === articleSlug;
-                }
-
-                return String(item.id) === articleId;
-            });
-
-            displayArticle(article);
+        .then(function (loadedArticles) {
+            articles = loadedArticles;
+            renderCategories();
+            renderArticles();
+            renderPopularArticles();
         })
         .catch(function (error) {
-            showArticleError(
-                "Article data could not be loaded. " + error.message
-            );
-
-            console.error("WheelWise article API:", error);
+            showNewsError(error.message);
+            console.error("WheelWise news API:", error);
         });
 }
 
-loadArticle();
+initializeNewsPage();
