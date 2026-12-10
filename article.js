@@ -180,6 +180,14 @@ function displayArticle(article) {
         metaDescription.content = article.description;
     }
 
+    // Once the article is confirmed and loaded, expose its clean shareable URL.
+    if (article.slug) {
+        const cleanUrl = "/articles/" + encodeURIComponent(article.slug);
+        if (window.location.pathname !== cleanUrl) {
+            window.history.replaceState({}, "", cleanUrl);
+        }
+    }
+
     if (loadingMessage) loadingMessage.hidden = true;
     if (notFoundMessage) notFoundMessage.hidden = true;
     if (articleContent) articleContent.hidden = false;
@@ -190,50 +198,63 @@ function displayArticle(article) {
    Supports clean URL, slug URL and old ID URL.
    ========================================================= */
 
-function loadArticle() {
-    const parameters = new URLSearchParams(window.location.search);
+function getArticleRoute() {
+    const currentUrl = new URL(window.location.href);
+    const queryId = currentUrl.searchParams.get("id");
+    const querySlug = currentUrl.searchParams.get("slug");
 
-    const articleId = parameters.get("id");
-    let articleSlug = parameters.get("slug");
+    // Cloudflare Pages may preserve the clean path or expose the rewrite query.
+    const cleanPathMatch = currentUrl.pathname.match(/^\/articles\/(.+?)\/?$/i);
 
-    // Detect clean URL: /articles/article-slug
-    const pathMatch = window.location.pathname.match(
-        /^\/articles\/([^/]+)\/?$/
-    );
-
-    if (pathMatch) {
+    let pathSlug = "";
+    if (cleanPathMatch && cleanPathMatch[1]) {
         try {
-            articleSlug = decodeURIComponent(pathMatch[1]);
-        } catch (error) {
-            showArticleError("Invalid article URL.");
-            return;
+            pathSlug = decodeURIComponent(cleanPathMatch[1]);
+        } catch (_) {
+            pathSlug = cleanPathMatch[1];
         }
     }
 
-    if (!articleId && !articleSlug) {
-        showArticleError("No article ID or slug was provided.");
+    return {
+        slug: String(querySlug || pathSlug || "").trim(),
+        id: String(queryId || "").trim()
+    };
+}
+
+async function loadArticle() {
+    if (loadingMessage) loadingMessage.hidden = false;
+    if (notFoundMessage) notFoundMessage.hidden = true;
+    if (articleContent) articleContent.hidden = true;
+
+    const route = getArticleRoute();
+
+    if (!route.slug && !route.id) {
+        showArticleError("This article link is incomplete. Please open the article again from All News.");
+        console.error("WheelWise article route missing:", window.location.href);
         return;
     }
 
-    WheelWiseAPI.loadArticles()
-        .then(function (articles) {
-            const article = articles.find(function (item) {
-                if (articleSlug) {
-                    return item.slug === articleSlug;
-                }
+    try {
+        let article = null;
 
-                return String(item.id) === articleId;
-            });
+        if (route.slug && typeof WheelWiseAPI.loadPublishedArticleBySlug === "function") {
+            article = await WheelWiseAPI.loadPublishedArticleBySlug(route.slug);
+        } else if (route.id && typeof WheelWiseAPI.loadPublishedArticleById === "function") {
+            article = await WheelWiseAPI.loadPublishedArticleById(route.id);
+        } else {
+            // Backward compatibility with an older cached api.js.
+            const articles = await WheelWiseAPI.loadArticles();
+            article = articles.find(function (item) {
+                return route.slug
+                    ? String(item.slug || "") === route.slug
+                    : String(item.id || "") === route.id;
+            }) || null;
+        }
 
-            displayArticle(article);
-        })
-        .catch(function (error) {
-            showArticleError(
-                "Article data could not be loaded. " + error.message
-            );
-
-            console.error("WheelWise article API:", error);
-        });
+        displayArticle(article);
+    } catch (error) {
+        showArticleError("Article could not be loaded. " + error.message);
+        console.error("WheelWise article API:", error);
+    }
 }
-
 loadArticle();

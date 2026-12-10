@@ -26,10 +26,11 @@ function formatDate(dateString) {
 
 function articleUrl(article) {
     if (article.slug) {
-        return "/articles/" + encodeURIComponent(article.slug);
+        // Query URL guarantees the article identifier reaches article.js.
+        // article.js changes the visible URL to /articles/:slug after loading.
+        return "/article.html?slug=" + encodeURIComponent(article.slug);
     }
 
-    // Keep old ID-based links working
     return "/article.html?id=" + encodeURIComponent(article.id);
 }
 

@@ -1,16 +1,75 @@
-WHEELWISE FINAL VISUAL + SEO REVIEW PACKAGE
+WHEELWISE FINAL ROUTING / PUBLIC ACCESS / SEO PATCH
+===================================================
 
-ADDED / UPDATED
-- New WheelWise emblem/wordmark in assets/wheelwise-logo.png (also suitable for channel branding).
-- Favicon in assets/wheelwise-favicon.png.
-- Consistent logo placement on public page headers and main/article/news footers.
-- Dynamic copyright year using data-current-year and theme.js.
-- Shared navy/cyan visual accents, polished footer, responsive header/nav, card spacing and mobile rules.
-- Kept existing SEO files and Cloudflare Pages _redirects rule.
+CHANGES IN THIS PATCH
+1. Article click navigation:
+   - News, homepage and brand/comparison article cards first open the reliable
+     article.html?slug=... route (or the legacy ID route).
+   - article.js fetches the one requested published article, then changes the
+     visible browser URL to /articles/<slug> after successful loading.
+   - Direct clean URLs remain supported by the Cloudflare _redirects rule.
+   - Legacy article.html?id=... links remain supported.
 
-IMPORTANT
-- SEO cannot guarantee rankings or indexing. Submit sitemap.xml in Google Search Console after production deploy.
-- sitemap.xml currently contains static public pages; dynamic Supabase article/brand URLs need a dynamic sitemap endpoint or build-time generation.
-- The generated logo is a raster PNG; use the same master asset for WheelWise YouTube/channel artwork. For a channel banner, create a separate 2560x1440 composition using this emblem.
-- This package has not been deployed to Cloudflare or connected to the user's Supabase account. Live RLS, links, article data, speed, and mobile device behaviour must be checked in preview deployment.
-- Preserve Supabase credentials/config and compare this package with the current GitHub branch before merging. Do not overwrite project-specific files blindly.
+2. Article loading and speed:
+   - Added loadPublishedArticleBySlug and loadPublishedArticleById to api.js.
+   - Article page fetches only one article rather than downloading all article
+     bodies. Listing pages continue to use lightweight article summaries.
+   - Removed the duplicate homepage slider request from script.js; library.js
+     remains the single loader for admin-managed slides.
+   - Added no-cache headers for route-critical scripts and HTML to reduce stale
+     browser copies after deployment.
+
+3. Public article permissions and slugs:
+   - Updated supabase/upgrade_existing_database.sql to add slug if missing,
+     backfill empty slugs, create a unique slug index, and add a public SELECT
+     policy restricted to status='published'.
+   - Existing admin write permissions are not intentionally changed.
+   - Drafts are not made public by this policy.
+
+4. Interaction and accessibility:
+   - News cards now navigate when the card body is clicked, not only the arrow.
+   - Keyboard Enter/Space navigation is supported on news cards.
+
+5. SEO:
+   - Added canonical/Open Graph defaults to key public pages.
+   - Article metadata is updated after the requested article loads.
+   - Search results page is marked noindex,follow.
+   - robots.txt and static sitemap.xml are retained.
+
+6. Footer:
+   - Removed duplicated footer links from news.html.
+   - Dynamic year continues to be supplied by theme.js.
+
+IMPORTANT LIMITS / REQUIRED LIVE CHECKS
+- Static JavaScript syntax and local reference checks pass in this package.
+- The actual Cloudflare Preview deployment and Supabase RLS policies cannot be
+  verified from a local ZIP. The SQL migration must be run in the existing
+  Supabase project before testing public article access.
+- If an existing articles.slug column contains duplicate non-empty values,
+  the unique index step will fail; check/fix duplicates before rerunning.
+- Static sitemap.xml cannot automatically enumerate newly published Supabase
+  articles. A dynamic sitemap endpoint/Worker or build-time generator is still
+  required for complete article sitemap coverage.
+- Search engines may take time to crawl and index pages; metadata does not
+  guarantee rankings or indexing.
+
+DEPLOYMENT ORDER
+1. Back up the current GitHub repository.
+2. Use a separate preview branch, not main.
+3. Upload this ZIP's contents to the repository root, preserving folders.
+4. In Supabase SQL Editor, run the updated
+   supabase/upgrade_existing_database.sql. Review any SQL error; do not disable RLS.
+5. Wait for Cloudflare Pages Preview Deployment to finish.
+6. Test:
+   - /news.html
+   - click article image/title/card/Read More
+   - confirm article content loads
+   - confirm address bar becomes /articles/<actual-slug>
+   - reload the clean URL directly
+   - test old /article.html?id=<existing-id>
+   - test brand page, brand article cards and homepage article cards
+   - test admin login and draft/publish operations
+   - check browser Console and Network for failed scripts or Supabase 4xx/5xx
+7. Only merge to main after these checks pass.
+
+Never upload a Supabase service_role key or database password to GitHub.

@@ -2,6 +2,46 @@
 -- Does NOT drop or replace existing tables or rows.
 create extension if not exists pgcrypto;
 
+-- Public article routing and read access.
+-- Additive/idempotent: keeps existing article rows and admin policies.
+alter table public.articles add column if not exists slug text;
+
+with prepared as (
+  select id,
+         trim(both '-' from regexp_replace(
+           lower(coalesce(title, '')),
+           '[^a-z0-9]+', '-', 'g'
+         )) as base_slug
+  from public.articles
+),
+ranked as (
+  select id, base_slug,
+         row_number() over (partition by base_slug order by id) as slug_number
+  from prepared
+)
+update public.articles as a
+set slug = case
+  when ranked.base_slug = '' then 'article-' || a.id::text
+  when ranked.slug_number = 1 then ranked.base_slug
+  else ranked.base_slug || '-' || ranked.slug_number
+end
+from ranked
+where a.id = ranked.id
+  and (a.slug is null or trim(a.slug) = '');
+
+create unique index if not exists articles_slug_unique
+  on public.articles (slug)
+  where slug is not null;
+
+drop policy if exists "Public can read published articles" on public.articles;
+create policy "Public can read published articles"
+  on public.articles
+  for select
+  to anon, authenticated
+  using (status = 'published');
+
+
+
 create table if not exists public.brands (
   id uuid primary key default gen_random_uuid(),
   name text not null unique,

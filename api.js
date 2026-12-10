@@ -95,6 +95,32 @@
         return data;
     }
 
+    // Fetch one published article only. This avoids downloading every full article
+    // body when a visitor opens a single story.
+    async function loadPublishedArticleBySlug(slug) {
+        const value = String(slug || "").trim();
+        if (!value) throw new Error("Article slug is missing.");
+        const data = await request(
+            "/rest/v1/articles?select=*&status=eq.published&slug=eq." +
+            encodeURIComponent(value) + "&limit=1",
+            { method: "GET", cache: "no-store" }, false
+        );
+        if (!Array.isArray(data)) throw new Error("Invalid article response.");
+        return data[0] || null;
+    }
+
+    async function loadPublishedArticleById(id) {
+        const value = String(id || "").trim();
+        if (!value) throw new Error("Article ID is missing.");
+        const data = await request(
+            "/rest/v1/articles?select=*&status=eq.published&id=eq." +
+            encodeURIComponent(value) + "&limit=1",
+            { method: "GET", cache: "no-store" }, false
+        );
+        if (!Array.isArray(data)) throw new Error("Invalid article response.");
+        return data[0] || null;
+    }
+
     // Lightweight public list query: avoid downloading full article HTML on listing pages.
     let articleSummaryCache = null;
     let articleSummaryCacheUntil = 0;
@@ -297,7 +323,8 @@
     }
 
     window.WheelWiseAPI = {
-        loadArticles, loadArticleSummaries, signIn, signOut, checkAdmin, requireAdmin,
+        loadArticles, loadArticleSummaries, loadPublishedArticleBySlug, loadPublishedArticleById,
+        signIn, signOut, checkAdmin, requireAdmin,
         loadAdminArticles, saveArticle, deleteArticle, uploadImage,
         safeImageUrl, getSession: getValidSession,
         adminList, adminSave, adminDelete, loadVideos, loadBrands, loadHomepageSlides, subscribeNewsletter, submitContact

@@ -1,0 +1,25 @@
+WHEELWISE MOBILE RESPONSIVENESS REVIEW
+Date: 2026-12-09
+Source: 09-12-2026 changes package / current wheelwise_20261209 source
+
+Changes made:
+- Added shared responsive overrides in theme.css, which is linked by the public non-home pages.
+- Prevented common horizontal overflow sources with min-width:0, max-width constraints, overflow-x clipping, and safe text wrapping.
+- Made library headers/navigation wrap or horizontally scroll on narrow screens.
+- Changed brand/content grids to two columns on tablet/mobile and one column on narrow phones.
+- Made forms stack to one column on mobile.
+- Improved article navigation, title sizing, article body spacing, and content width on phones.
+- Made news toolbars wrap and news article grids stack on mobile.
+- Made footer content/navigation stack and wrap to avoid clipping.
+- Added reduced-motion support.
+
+Static checks:
+- All public HTML pages checked for viewport meta tag: present.
+- All public non-home pages checked for shared theme.css link: present.
+- Shared CSS contains 760px and 420px responsive breakpoints.
+
+Limitations:
+- This is a source/CSS review and responsive patch, not a full real-device test.
+- Headless browser screenshot rendering did not complete reliably in this environment.
+- Live Cloudflare preview, Supabase-powered dynamic content, touch interaction, and actual Android/iOS devices still require preview testing.
+- Homepage was intentionally not redesigned, as requested.

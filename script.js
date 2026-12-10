@@ -134,50 +134,7 @@ function connectSliderControls() {
 
 connectSliderControls();
 
-// If admin-managed slides exist, use them. Otherwise keep the built-in showcase slides.
-if (window.WheelWiseAPI && typeof WheelWiseAPI.loadHomepageSlides === "function") {
-    WheelWiseAPI.loadHomepageSlides().then(function (items) {
-        if (!items.length) return;
-        const slider = document.getElementById("heroSlider");
-        const dotWrap = document.querySelector(".slider-dots");
-        if (!slider || !dotWrap) return;
-        slider.replaceChildren();
-        dotWrap.replaceChildren();
-        items.forEach(function (item, index) {
-            const slide = document.createElement("div");
-            slide.className = "hero-slide" + (index === 0 ? " active" : "");
-            const img = document.createElement("img");
-            img.src = WheelWiseAPI.safeImageUrl(item.image_url);
-            img.alt = item.title || (item.vehicle_type === "bike" ? "Motorcycle" : "Car");
-            img.loading = index === 0 ? "eager" : "lazy";
-            const caption = document.createElement("div");
-            caption.className = "hero-image-text";
-            caption.textContent = item.title || (item.vehicle_type === "bike" ? "Explore Two Wheels" : "Explore the Road");
-            slide.append(img, caption);
-            if (item.link_url) {
-                try {
-                    const url = new URL(item.link_url, window.location.href);
-                    if (url.protocol === "https:" || url.protocol === "http:") {
-                        const link = document.createElement("a");
-                        link.href = url.href;
-                        link.target = "_blank";
-                        link.rel = "noopener noreferrer";
-                        link.append(slide);
-                        slider.append(link);
-                    } else slider.append(slide);
-                } catch (_) { slider.append(slide); }
-            } else slider.append(slide);
-            const dot = document.createElement("button");
-            dot.className = "dot" + (index === 0 ? " active" : "");
-            dot.type = "button";
-            dot.setAttribute("aria-label", "Show slide " + (index + 1));
-            dotWrap.append(dot);
-        });
-        currentSlide = 0;
-        connectSliderControls();
-    }).catch(function (error) { console.warn("WheelWise slider fallback:", error.message); });
-}
-
+// Homepage slide data is loaded once by library.js to avoid duplicate requests.
 
 /* =========================================================
    5. SEARCH FUNCTION
@@ -279,7 +236,7 @@ function homeCategoryClass(category) {
 
 function getWheelWiseArticleUrl(article) {
     if (article && article.slug) {
-        return "/articles/" + encodeURIComponent(article.slug);
+        return "/article.html?slug=" + encodeURIComponent(article.slug);
     }
     return "/article.html?id=" + encodeURIComponent(article && article.id != null ? article.id : "");
 }

@@ -4,7 +4,7 @@ const byId = (id) => document.getElementById(id);
 
 function articleHref(article) {
     return article && article.slug
-        ? "/articles/" + encodeURIComponent(article.slug)
+        ? "/article.html?slug=" + encodeURIComponent(article.slug)
         : "/article.html?id=" + encodeURIComponent(article && article.id != null ? article.id : "");
 }
 
@@ -143,6 +143,22 @@ async function initBrandPage() {
 
         title.textContent = brand.name || "Brand";
         byId("brandDescription").textContent = brand.description || "";
+
+        // Update the profile's browser metadata once the brand record is known.
+        document.title = (brand.name || "Brand") + " Articles & Videos | WheelWise";
+        const brandDescription = brand.description ||
+            "Explore the latest articles and videos about " + (brand.name || "this brand") + " on WheelWise.";
+        const descriptionTag = document.querySelector('meta[name="description"]');
+        if (descriptionTag) descriptionTag.content = brandDescription.slice(0, 300);
+        const canonicalTag = document.querySelector('link[rel="canonical"]');
+        const brandCanonical = window.location.origin + "/brand.html?slug=" + encodeURIComponent(brand.slug || slug);
+        if (canonicalTag) canonicalTag.href = brandCanonical;
+        const ogTitleTag = document.querySelector('meta[property="og:title"]');
+        const ogDescriptionTag = document.querySelector('meta[property="og:description"]');
+        const ogUrlTag = document.querySelector('meta[property="og:url"]');
+        if (ogTitleTag) ogTitleTag.content = document.title;
+        if (ogDescriptionTag) ogDescriptionTag.content = brandDescription.slice(0, 300);
+        if (ogUrlTag) ogUrlTag.content = brandCanonical;
 
         let activeTab = "articles";
 

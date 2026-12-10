@@ -1,0 +1,12 @@
+/api.js
+  Cache-Control: no-cache
+/article.js
+  Cache-Control: no-cache
+/news.js
+  Cache-Control: no-cache
+/script.js
+  Cache-Control: no-cache
+/library.js
+  Cache-Control: no-cache
+/*.html
+  Cache-Control: no-cache
